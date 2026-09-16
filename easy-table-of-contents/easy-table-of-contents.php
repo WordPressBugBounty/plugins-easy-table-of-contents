@@ -3,7 +3,7 @@
  * Plugin Name: Easy Table of Contents
  * Plugin URI: https://tocwp.com/
  * Description: Adds a user friendly and fully automatic way to create and display a table of contents generated from the page content.
- * Version: 2.0.87.1
+ * Version: 2.0.88
  * Author: Magazine3
  * Author URI: https://tocwp.com/
  * Text Domain: easy-table-of-contents
@@ -28,7 +28,7 @@
  * @package  Easy Table of Contents
  * @category Plugin
  * @author   Magazine3
- * @version  2.0.87
+ * @version  2.0.88
  */
 
 use Eztoc\Table_Of_Contents\Debug;
@@ -52,7 +52,7 @@ if ( ! class_exists( 'ezTOC' ) ) {
 		 * @since 1.0
 		 * @var string
 		 */
-		const VERSION = '2.0.87.1';
+		const VERSION = '2.0.88';
 
 		/**
 		 * Stores the instance of this class.
@@ -1809,6 +1809,15 @@ if ( ! class_exists( 'ezTOC' ) ) {
 					update_post_meta( $post_id, '_ez-toc-heading-levels', $headings );
 				}
 																				
+				/*
+				 * self::$store may already hold this post, built with the global settings by an earlier
+				 * caller (e.g. the SiteNavigation schema output in wp_head on classic themes). That object
+				 * never saw the temporary post meta above, so drop it and rebuild.
+				 */
+				if ( ( isset( $atts['heading_levels'] ) && $atts['heading_levels'] != '' ) || ( isset( $atts['exclude'] ) && $atts['exclude'] != '' ) ) {
+					unset( self::$store[ $post_id ] );
+				}
+
 				$post = self::get( $post_id );
 
 				// setting original post meta for exclude and heading levels	
